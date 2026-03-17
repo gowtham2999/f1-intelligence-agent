@@ -1,0 +1,10 @@
+# Core packages already present in venv
+# (langchain, langchain-core, langgraph, qdrant-client, sentence-transformers,
+#  transformers, torch, beautifulsoup4, lxml, requests, feedparser,
+#  newspaper3k, notion-client, pydantic, python-dotenv, typer, rich)
+
+# Packages to install (run: pip install -r requirements.txt)
+apscheduler>=3.10.4
+langchain-ollama>=0.3.0
+langchain-community>=0.3.0
+lxml-html-clean>=0.4.0   # required by newspaper3k on lxml>=5.x
