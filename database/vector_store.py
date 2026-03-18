@@ -5,6 +5,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime, timedelta
 from typing import Any, Optional
+import time as _time
 
 from qdrant_client import QdrantClient
 from qdrant_client.http.models import (
@@ -64,6 +65,7 @@ def store_article(article: dict, extracted_insights: dict | None = None) -> str:
         "author": article.get("author", ""),
         "publish_date": article.get("publish_date", ""),
         "extracted_at": article.get("extracted_at", datetime.utcnow().isoformat()),
+        "extracted_at_ts": _time.time(),  # Unix timestamp for Range filtering
         # Store truncated text to keep payload size manageable
         "article_text": article.get("article_text", "")[:4000],
         # Structured insights from LLM extraction (may be None)
@@ -144,7 +146,7 @@ def search(query: str, top_k: int = 10, team_filter: str | None = None) -> list[
 def get_articles_since(days: int = 7) -> list[dict]:
     """Retrieve all articles published or extracted within the last N days."""
     client = _get_client()
-    cutoff = (datetime.utcnow() - timedelta(days=days)).isoformat()
+    cutoff_ts = _time.time() - (days * 86400)  # Unix timestamp
 
     all_articles: list[dict] = []
     offset = None
@@ -155,8 +157,8 @@ def get_articles_since(days: int = 7) -> list[dict]:
             scroll_filter=Filter(
                 must=[
                     FieldCondition(
-                        key="extracted_at",
-                        range=Range(gte=cutoff),
+                        key="extracted_at_ts",
+                        range=Range(gte=cutoff_ts),
                     )
                 ]
             ),

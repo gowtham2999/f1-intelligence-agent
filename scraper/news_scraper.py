@@ -26,6 +26,26 @@ HEADERS = {
     )
 }
 
+# URLs containing any of these substrings are skipped before extraction is attempted
+SKIP_URL_PATTERNS = [
+    "iplayer",
+    "/video/",
+    "/watch?",
+    "youtube.com",
+    "youtu.be",
+    "vimeo.com",
+    "dailymotion.com",
+    "/podcast",
+    "/gallery",
+    "/photo",
+    "/live-blog",
+]
+
+
+def _is_skippable_url(url: str) -> bool:
+    lower = url.lower()
+    return any(pat in lower for pat in SKIP_URL_PATTERNS)
+
 
 # ── Deduplication ─────────────────────────────────────────────────────────────
 
@@ -57,7 +77,7 @@ def _parse_rss_feed(feed_url: str, source_name: str) -> list[dict]:
         articles = []
         for entry in parsed.entries:
             url = entry.get("link", "")
-            if not url:
+            if not url or _is_skippable_url(url):
                 continue
             # Google News feeds wrap in a redirect — the actual URL is in the link
             title = entry.get("title", "No title")
@@ -107,7 +127,7 @@ def _scrape_html_links(url: str, source_name: str) -> list[dict]:
                 continue
             full_url = urljoin(base, href)
             # Rough heuristic: links that look like articles
-            if len(href) < 20:
+            if len(href) < 20 or _is_skippable_url(full_url):
                 continue
             if full_url in seen_hrefs:
                 continue

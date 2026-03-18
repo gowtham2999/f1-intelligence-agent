@@ -3,7 +3,8 @@
     "allow": [
       "Bash(pip list:*)",
       "Bash(mkdir:*)",
-      "Bash(source:*)"
+      "Bash(source:*)",
+      "Bash(python -c \":*)"
     ]
   }
 }
